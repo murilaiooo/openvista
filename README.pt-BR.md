@@ -1,161 +1,127 @@
-<div align="center">
+<p align="center"><img src="docs/images/banner.pt-BR.png" alt="OpenVista: câmeras ao vivo e seus próprios vídeos como uma janela na televisão" width="100%"></p>
 
-<img src="assets/branding/openvista-cover.png" alt="OpenVista exibindo uma câmera ao vivo, relógio, previsão do tempo e paisagem em uma televisão" width="100%" />
+<p align="center"><a href="README.md">English</a> · <b>Português</b></p>
 
 # OpenVista
 
-**Uma janela para qualquer lugar.**
-
-Leve câmeras ao vivo, belas paisagens e seus próprios vídeos para a tela da sua TV.
-
 [![Em desenvolvimento](https://img.shields.io/badge/status-em%20desenvolvimento-293D52?style=flat-square)](docs/STATUS.md)
-[![Licença MIT](https://img.shields.io/badge/licenca-MIT-168C94?style=flat-square)](LICENSE)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-168C94?style=flat-square)](LICENSE)
 
-[English](README.md) · **Português (Brasil)** · [Status do projeto](docs/STATUS.md) · [Próximas etapas](docs/roadmap.md) · [Contribuir](CONTRIBUTING.md)
+**Um player de vídeo ambiente para televisão.** O OpenVista transforma uma Android TV ou Fire TV em uma janela para os lugares de que você gosta: câmeras ao vivo que você mesmo adiciona ou vídeos da sua coleção, em tela cheia, com relógio e clima opcionais.
 
-</div>
+Você escolhe o que passa. O aplicativo troca as cenas, organiza a coleção e deixa a imagem livre de menus. Não há cadastro, propaganda nem catálogo de transmissões embutido.
 
-## Conheça o OpenVista
+<p align="center"><img src="docs/images/player.pt.webp" alt="Player em tela cheia com uma aurora, a cidade e a hora local da câmera, o clima e a previsão de cinco dias" width="100%"></p>
 
-As imagens abaixo mostram o próprio aplicativo. A câmera exibida foi adicionada para demonstração e não acompanha o OpenVista.
+> As telas desta página são capturas reais do aplicativo em um emulador de Android TV. As câmeras e os vídeos são fictícios, e as paisagens foram desenhadas por um script para esta página. O clima é o que o serviço informou na hora.
 
-### Tela inicial
+## Recursos
 
-<img src="assets/screenshots/home.webp" alt="Tela inicial do OpenVista com cartões para Câmeras, Meus Vídeos e Favoritos" width="100%" />
+### Início
 
-Acesse câmeras, vídeos e favoritos em um só lugar.
+Três portas: suas câmeras, seus vídeos e seus favoritos. A última cena assistida fica à espera no canto.
 
-### Reprodução de câmeras ao vivo
+<img src="docs/images/home.pt.webp" alt="Tela inicial com três painéis altos: Câmeras, Meus vídeos e Favoritos" width="100%">
 
-<img src="assets/screenshots/live-camera.webp" alt="Câmera ao vivo de Silver City, Estados Unidos, mostrando horário local, horário da câmera, clima e previsão de cinco dias" width="100%" />
+### Câmeras com prévia ao vivo
 
-Aproveite a paisagem com relógio, informações do local e clima opcionais.
+Ao destacar uma câmera, ela começa a passar, sem som, ao lado da lista. Dá para buscar pelo nome ou filtrar por país, cidade, categoria e favoritos.
 
-### Configurações
+<img src="docs/images/cameras.pt.webp" alt="Lista de câmeras à esquerda e, à direita, a prévia ao vivo e sem som da câmera selecionada" width="100%">
 
-<img src="assets/screenshots/settings.webp" alt="Tela de configurações do OpenVista com opções de reprodução, troca de câmeras, transições e informações na tela" width="100%" />
+### Adicione suas transmissões
 
-Escolha como a imagem aparece e como o aplicativo funciona.
+Digite o endereço de uma transmissão **HLS (M3U8)** ou **MPEG-DASH (MPD)**, ou importe uma lista **M3U** inteira. Cidade, país, fuso horário e coordenadas são opcionais, e *Buscar local* os preenche a partir do nome da cidade.
 
----
+<img src="docs/images/add.pt.webp" alt="Janela Adicionar transmissão com nome, endereço, HLS ou DASH, categoria, país e cidade" width="100%">
 
-## O que é o OpenVista?
+### Um player feito para o controle remoto
 
-**O OpenVista é um aplicativo de vídeos ambientes para TV.** Ele transforma a tela em uma janela para outros lugares, usando câmeras ao vivo e vídeos da sua própria coleção. Você pode deixar uma praia, uma cidade movimentada, uma paisagem nas montanhas ou uma gravação de viagem passando em tela cheia, sem menus ocupando a imagem.
+Troque de câmera, pause, ligue o som ou abra a previsão. Os controles somem depois de alguns segundos. As câmeras também podem se alternar sozinhas, a cada cinco minutos no início.
 
-Você escolhe o conteúdo. O OpenVista cuida da reprodução, da troca de cenários, da organização da biblioteca e das informações que aparecem na tela. Dá para deixar apenas a paisagem ou adicionar relógio, localização e clima.
+<img src="docs/images/controls.pt.webp" alt="Player com os botões anterior, pausar, próxima, ativar som, previsão, biblioteca, configurações e mais sobre a cena" width="100%">
 
-O aplicativo foi desenvolvido para **Android TV e Fire TV**. A compatibilidade com Google TV também está sendo avaliada. Ele funciona como um aplicativo comum e, nas TVs que permitem protetores de tela de terceiros, pode ser selecionado para a tela de descanso do sistema. Essa integração depende de cada aparelho.
+### Mapa
 
-## O que você pode fazer com ele?
+As câmeras com coordenadas aparecem em um mapa-múndi desenhado pelo próprio aplicativo.
 
-### Assistir a câmeras ao vivo de diferentes lugares do mundo
+<img src="docs/images/map.pt.webp" alt="Mapa-múndi com cinco marcadores de câmera e a lista de câmeras ao lado" width="100%">
 
-Adicione seus próprios links de transmissão nos formatos **HLS (M3U8)** ou **MPEG-DASH (MPD)**. Se você tiver uma lista compatível, pode importar um arquivo **M3U** em vez de cadastrar cada câmera manualmente. Também é possível organizar as fontes por nome, cidade, país e categoria, além de informar fuso horário e coordenadas.
+### Listas e favoritos
 
-Uma câmera pode mostrar o nascer do sol na praia, o movimento de uma cidade, um porto, animais ou qualquer outro lugar com uma transmissão que você tenha autorização para acessar. A seleção das câmeras fica nas suas mãos.
+Agrupe câmeras por clima ou lugar, em ordem ou embaralhadas, e deixe por perto as que você mais revê.
 
-### Usar seus vídeos como paisagens na TV
-
-Escolha um vídeo ou uma pasta do armazenamento da TV ou de um dispositivo USB conectado, quando houver suporte. Você pode reproduzir vídeos de natureza, viagens, paisagens e outras gravações em tela cheia, sem depender de uma assinatura de streaming. Os formatos e resoluções disponíveis dependem dos codecs e do hardware do aparelho.
-
-Os vídeos locais funcionam sem internet. Você também pode configurar uma playlist para servir de alternativa quando uma câmera ao vivo ficar indisponível.
-
-### Criar playlists e guardar seus favoritos
-
-Organize câmeras e vídeos locais em coleções separadas. Crie playlists por lugar ou tipo de paisagem, escolha reprodução em ordem ou aleatória, reorganize os itens e marque seus favoritos.
-
-Se preferir, o OpenVista troca as câmeras automaticamente. Você escolhe o intervalo entre as cenas, que começa configurado em cinco minutos.
-
-### Aproveitar a imagem sem menus atrapalhando
-
-O player foi pensado para uma experiência em tela cheia, com os controles aparecendo só quando necessários. Use o controle remoto para mudar de câmera, controlar vídeos e acessar as opções de reprodução. Os controles temporários podem desaparecer após alguns segundos sem interação.
-
-Você escolhe entre preencher a tela ou mostrar o vídeo inteiro, sem cortar as bordas. Também pode definir a troca imediata entre cenas ou uma transição mais suave. O som pode ficar desligado para deixar a paisagem como parte do ambiente.
-
-### Colocar relógio e previsão do tempo na tela
-
-As informações são opcionais. Você pode mostrar hora e data, o horário local da câmera quando o fuso for informado, sua localização escolhida e as condições do tempo disponíveis. Há também uma visualização de previsão para os próximos dias, quando os dados estiverem disponíveis.
-
-Escolha entre mostrar apenas o relógio, relógio com clima ou nenhuma informação. Ajuste tamanho, cor, transparência e posição do texto. O OpenVista também oferece opções para movimentar ou ocultar essas informações e diminuir o tempo em que elas ficam paradas no mesmo lugar, sem garantir prevenção de burn-in.
-
-**Limitação atual do clima:** a integração utiliza o National Weather Service dos Estados Unidos e atende coordenadas americanas cobertas pelo serviço. A busca automática de cidades e a previsão mundial ainda não estão disponíveis. O clima é opcional e não interfere na reprodução das câmeras.
-
-### Encontrar suas câmeras pela localização
-
-Com as coordenadas cadastradas, você pode visualizar as câmeras em uma tela de mapa. Também dá para buscar fontes por nome e filtrar por país, cidade, categoria e favoritos.
-
-O mapa usa as localizações que você adicionou. O mapa mundial completo e a busca de lugares ainda estão em desenvolvimento.
-
-## Conheça as telas
-
-| Tela | O que você encontra |
+| Listas de reprodução | Favoritos |
 | --- | --- |
-| **Início** | Acesso rápido a Câmeras, Meus Vídeos e Favoritos, além da opção de voltar ao último conteúdo. |
-| **Câmeras** | Sua lista de transmissões, detalhes de cada fonte, busca, filtros, playlists e mapa. |
-| **Meus Vídeos** | Arquivos e pastas selecionados na TV, playlists e reprodução em tela cheia. |
-| **Favoritos** | As câmeras e os vídeos que você quer encontrar com facilidade. |
-| **Reprodução ao vivo** | Paisagem em tela cheia, comandos pelo controle remoto e informações opcionais de hora, local e clima. |
-| **Configurações** | Opções de reprodução, som, aparência, previsão do tempo, idioma e protetor de tela. |
+| <img src="docs/images/playlists.pt.webp" alt="Tela Listas de reprodução com as listas Noite tranquila e Lugares quentes"> | <img src="docs/images/favorites.pt.webp" alt="Tela Favoritos com câmeras e vídeos em grupos separados"> |
 
-## Ajuste do seu jeito
+### Seus próprios vídeos
 
-Você não precisa mexer em tudo para começar. Adicione uma câmera ou vídeo e configure o restante quando quiser.
+Escolha um arquivo ou uma pasta da TV ou de um pendrive. Os vídeos locais não precisam de internet, e uma lista deles pode assumir quando uma câmera sai do ar.
 
-| Configuração | O que você pode ajustar |
+<img src="docs/images/videos.pt.webp" alt="Tela Meus vídeos com botões para escolher pasta ou arquivo e quatro vídeos locais" width="100%">
+
+### Relógio, clima e previsão
+
+Mostre a hora local da câmera, a sua cidade e uma previsão de três a sete dias, ou nada disso. Nos Estados Unidos a previsão vem do National Weather Service; nos outros países, do [Open-Meteo](https://open-meteo.com/).
+
+<img src="docs/images/weather.pt.webp" alt="Configurações de clima e relógio com localização, unidades, busca de cidade e previsão de sete dias" width="100%">
+
+### Configurações que cuidam da tela
+
+As informações podem mudar de posição a cada poucos minutos e desaparecer quando ninguém mexe no controle. Isso diminui o tempo em que algo fica parado na tela, mas não garante proteção contra burn-in.
+
+| Reprodução | Protetor de tela e cuidado com a imagem |
 | --- | --- |
-| **Reprodução** | Intervalo de troca das câmeras, ordem das cenas, transições, enquadramento e limite de qualidade. |
-| **Som** | Ligar ou desligar o áudio e escolher faixas disponíveis. |
-| **Relógio e clima** | Exibição de hora, data, localização, formato do relógio, unidade de temperatura e previsão disponível. |
-| **Aparência** | Estilos de informação, canto e posição, tamanho, cor, opacidade e movimentação do texto. |
-| **Comportamento da tela** | Ocultar informações, programar a reprodução e usar funções de protetor de tela, quando permitidas pela TV. |
-| **Idioma** | Português do Brasil ou inglês. |
+| <img src="docs/images/settings.pt.webp" alt="Configurações de reprodução com rotação de câmeras, altura do vídeo, ajuste, transição e som"> | <img src="docs/images/saver.pt.webp" alt="Configurações do protetor de tela com movimento das informações, ocultação por inatividade e horário diário"> |
 
-O OpenVista foi pensado para funcionar com o controle remoto, sem exigir cadastro. Suas câmeras, playlists, preferências e favoritos ficam salvos na própria TV, sem sincronização com uma conta online. Desinstalar o aplicativo ou limpar seus dados pode apagar essas informações.
+## Instalação
 
-## Como começar
+A versão de testes assinada **v0.3.0-preview.1** está na [página de versões](https://github.com/murilaiooo/openvista/releases/tag/v0.3.0-preview.1). É uma prévia inicial, não uma versão estável.
 
-1. **Adicione uma câmera.** Entre em Câmeras e informe o endereço direto de uma transmissão HLS/DASH ou importe uma lista M3U autorizada.
-2. **Ou escolha seus vídeos.** Abra Meus Vídeos e selecione um arquivo ou pasta acessível na TV ou no armazenamento USB.
-3. **Escolha o que assistir.** Reproduza uma fonte, salve favoritos e monte playlists. Se quiser, ative a troca automática de câmeras.
-4. **Personalize.** Entre em Configurações para ajustar relógio, aparência, áudio, transições e a localização opcional do clima.
+1. Instale o APK em um aparelho Android TV ou Fire TV.
+2. Abra **Câmeras** e adicione uma transmissão que você tenha permissão para usar, ou abra **Meus vídeos** e escolha um arquivo ou pasta.
+3. Escolha uma cena. Rotação, relógio, som e idioma ficam em **Configurações**.
 
-**O conteúdo é seu.** O OpenVista não inclui câmeras ao vivo, listas M3U ou vídeos prontos. Você decide o que adicionar e deve usar transmissões de terceiros somente quando tiver autorização.
+Uma versão assinada com chave de desenvolvimento não pode ser atualizada por cima pela versão assinada. Faça antes uma cópia das suas câmeras e listas.
 
-## Perguntas frequentes
+## Compilar o código
 
-**O OpenVista é um protetor de tela para TV?**
+Você precisa do JDK 17 ou mais novo e do Android SDK (API 36). No Windows:
 
-Ele funciona como um aplicativo de vídeos ambientes em tela cheia e inclui integração com o protetor de tela do sistema em aparelhos compatíveis. Algumas TVs não permitem protetores de tela de terceiros ou limitam seu acionamento automático.
+```powershell
+.\gradlew.bat :player:assembleDebug
+.\gradlew.bat :player:testDebugUnitTest :source-core:test :diagnostics:testDebugUnitTest
+```
 
-**O aplicativo já vem com câmeras e canais?**
+O APK sai em `player/build/outputs/apk/debug/`.
 
-Não. Você adiciona suas próprias transmissões e playlists compatíveis. As paisagens das imagens são exemplos e não fazem parte de um catálogo incluído no aplicativo.
+## Como está organizado
 
-**Funciona sem internet?**
+| Pasta | O que tem |
+| --- | --- |
+| `player/` | O aplicativo: Kotlin, telas nativas do Android e reprodução com Media3 |
+| `source-core/` | Leitura e validação de endereços de transmissão e listas M3U |
+| `diagnostics/` | Registro dos eventos de reprodução |
+| `scripts/` | Conferências da documentação e do conteúdo de uma versão |
+| `docs/` | Decisões, arquitetura, design, testes e andamento do projeto |
 
-Sim, para reproduzir vídeos locais acessíveis pela TV. Câmeras ao vivo e informações meteorológicas online precisam de conexão.
+## Bom saber
 
-**Posso colocar o link de qualquer site de vídeo?**
+**É um protetor de tela?** Ele funciona como um aplicativo comum e também se oferece como protetor de tela do sistema. Algumas TVs não aceitam protetores de terceiros ou não deixam que comecem sozinhos.
 
-Não. Para câmeras ao vivo, é necessário um endereço direto de transmissão compatível com HLS ou MPEG-DASH. O endereço de uma página comum não é necessariamente um link reproduzível.
+**Já vem com câmeras?** Não. Você adiciona as suas e só deve usar transmissões que tenha permissão para assistir.
 
-**Tem propaganda ou assinatura?**
+**Posso colar qualquer página de vídeo?** Não. É preciso o endereço direto de uma transmissão HLS ou MPEG-DASH.
 
-O OpenVista não possui sistema próprio de anúncios, cadastro ou assinatura. Propagandas inseridas pela própria fonte de uma transmissão não ficam sob o controle do aplicativo.
+**Onde ficam meus dados?** Na TV. Nada é sincronizado, então desinstalar o aplicativo ou limpar os dados dele apaga suas câmeras, listas e configurações.
 
-**Já posso baixar o OpenVista?**
+**Em quais idiomas?** Português do Brasil e inglês.
 
-A versão assinada de testes **v0.3.0-preview.1** está disponível publicamente em [GitHub Releases](https://github.com/murilaiooo/openvista/releases/tag/v0.3.0-preview.1). É uma versão inicial para testes, não uma versão estável. APKs antigos assinados com a chave de desenvolvimento não podem ser atualizados diretamente. Faça backup das câmeras e playlists antes de trocar a instalação.
+## Andamento
 
----
+Prévia em desenvolvimento. Já houve testes automáticos e sessões curtas em uma TV de verdade. Ainda faltam um teste de 24 horas e outros modelos de TV. Os detalhes estão em [andamento do projeto](docs/STATUS.md) e nas [próximas etapas](docs/roadmap.md).
 
-<div align="center">
+## Contribuição e licença
 
-### OpenVista. Uma janela para qualquer lugar.
-
-**Escolha suas paisagens. Deixe a tela do seu jeito.**
-
-[Status do projeto](docs/STATUS.md) · [Próximas etapas](docs/roadmap.md) · [Contribuir](CONTRIBUTING.md) · [Licença MIT](LICENSE)
-
-</div>
+Veja [CONTRIBUTING.md](CONTRIBUTING.md) e as [decisões do produto](docs/product/decisions.md). O código está sob a [licença MIT](LICENSE). A fonte Inter tem licença própria em [licenses](licenses/Inter-OFL-1.1.txt).

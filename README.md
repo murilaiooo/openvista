@@ -1,161 +1,127 @@
-<div align="center">
+<p align="center"><img src="docs/images/banner.png" alt="OpenVista: live cameras and your own videos as a window on the television" width="100%"></p>
 
-<img src="assets/branding/openvista-cover.png" alt="OpenVista ambient video app showing a live coastal camera, clock, local weather and five-day forecast on a television" width="100%" />
+<p align="center"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
 
 # OpenVista
-
-**A window to everywhere.**
-
-Bring live cameras, beautiful scenery and your own videos to the biggest screen in your home.
 
 [![Development preview](https://img.shields.io/badge/status-development%20preview-293D52?style=flat-square)](docs/STATUS.md)
 [![MIT License](https://img.shields.io/badge/license-MIT-168C94?style=flat-square)](LICENSE)
 
-**English** · [Português (Brasil)](README.pt-BR.md) · [Project status](docs/STATUS.md) · [Roadmap](docs/roadmap.md) · [Contribute](CONTRIBUTING.md)
+**An ambient video player for televisions.** OpenVista turns an Android TV or Fire TV into a window on places you love: live cameras you add yourself, or videos from your own collection, full screen, with an optional clock and weather.
 
-</div>
+You choose what plays. The app rotates the scenes, organises the collection and keeps the picture free of menus. There is no account, no advertising and no catalogue of streams inside it.
 
-## Take a look
+<p align="center"><img src="docs/images/player.en.webp" alt="Full-screen player with an aurora scene, the camera's city and local time, weather and a five-day forecast" width="100%"></p>
 
-These screenshots show the app itself. The camera footage is an example of a user-added source, not content included with OpenVista.
+> The screens on this page are real captures of the app running on an Android TV emulator. The cameras and videos are fictional, and the landscapes were drawn by a script for this page. Weather is what the service returned at the time.
+
+## Features
 
 ### Home
 
-<img src="assets/screenshots/home.webp" alt="OpenVista home screen with large cards for Cameras, My Videos and Favorites" width="100%" />
+Three doors: your cameras, your videos and your favourites. The last scene you watched waits in the corner.
 
-Find your cameras, local videos and favorites in one place.
+<img src="docs/images/home.en.webp" alt="Home screen with three tall panels: Cameras, My Videos and Favorites" width="100%">
 
-### Live camera player
+### Cameras with a live preview
 
-<img src="assets/screenshots/live-camera.webp" alt="OpenVista live camera view of Silver City, United States, showing local time, camera time, weather and a five-day forecast" width="100%" />
+Highlight a camera and it plays, muted, beside the list. Search by name, or filter by country, city, category and favourites.
 
-Enjoy the view with an optional clock, location details and weather.
+<img src="docs/images/cameras.en.webp" alt="Camera list on the left and a muted live preview of the selected camera on the right" width="100%">
 
-### Settings
+### Add your own streams
 
-<img src="assets/screenshots/settings.webp" alt="OpenVista settings screen with options for playback, camera rotation, transitions and on-screen information" width="100%" />
+Type the address of an **HLS (M3U8)** or **MPEG-DASH (MPD)** stream, or import a whole **M3U** list. City, country, time zone and coordinates are optional; *Find location* fills them in from the city name.
 
-Choose how your screen looks and behaves.
+<img src="docs/images/add.en.webp" alt="Add a stream dialog with name, stream address, HLS or DASH, category, country and city" width="100%">
 
----
+### A player made for the remote
 
-## What is OpenVista?
+Change camera, pause, turn the sound on or open the forecast. The controls leave after a few seconds. Cameras can change on their own, every five minutes to begin with.
 
-**OpenVista is an ambient video player for televisions.** It turns an Android-based TV into a window to places you love, using live camera streams and videos from your own collection. Watch a quiet beach, a busy city, a mountain landscape or a favorite travel recording, full screen and without a cluttered interface.
+<img src="docs/images/controls.en.webp" alt="Player with previous, pause, next, unmute, forecast, library, settings and more buttons over the scene" width="100%">
 
-You choose what plays. OpenVista handles the viewing experience: moving between scenes, organizing your collection and showing useful information without covering the picture. Keep the screen clean or add a clock, location and weather details.
+### Map
 
-OpenVista is built for **Android TV and Fire TV**, with Google TV compatibility among the areas being evaluated. You can open it like a regular TV app. On devices that allow third-party screensavers, it can also be selected for the system's idle display; availability depends on the TV.
+Cameras with coordinates appear on a world map, drawn by the app itself.
 
-## What can you do with it?
+<img src="docs/images/map.en.webp" alt="World map with five camera markers and the list of cameras beside it" width="100%">
 
-### Watch live cameras from places around the world
+### Playlists and favourites
 
-Add your own compatible **HLS (M3U8)** or **MPEG-DASH (MPD)** stream links. Import a supported **M3U playlist** instead of entering each camera separately. Give sources meaningful names and add their city, country, category, time zone and coordinates when you know them.
+Group cameras by mood or place, in order or shuffled, and keep the ones you return to within reach.
 
-Your cameras can show a beach at sunrise, a city after dark, a harbor, wildlife or any other scene available through a stream you are allowed to use. OpenVista doesn't decide which destinations you see.
-
-### Turn local videos into an ambient display
-
-Pick a video or a folder from your TV's storage or a connected USB drive, where the device supports it. Play your own landscape footage, travel clips, nature videos and other recordings without a streaming subscription. Video format and resolution support depend on the TV's codecs and hardware.
-
-Use your videos even without an internet connection. They can also serve as a fallback when a saved live stream is unavailable, once you configure a local playlist.
-
-### Build playlists and save favorites
-
-Keep cameras and local videos in separate collections. Create playlists for different moods or places, choose shuffled or sequential playback, rearrange items and mark the sources you return to most often.
-
-You can let live cameras change automatically instead of leaving the same scene on screen all day. The rotation interval is adjustable, with five minutes as the initial setting.
-
-### Keep the scenery front and center
-
-The fullscreen player is made for watching, not navigating menus. Use your TV remote to change cameras, control video playback and bring up controls when you need them. Temporary playback controls can disappear after a short period of inactivity.
-
-Choose whether videos fill the screen or fit within it. Select an instant switch or a softer scene transition. Audio can stay off for a quiet background experience.
-
-### Add a clock and weather, or show nothing at all
-
-The information overlay is optional. Display the time and date, a camera's local time when its time zone is supplied, your chosen location and available weather conditions. A forecast view includes upcoming days and weather details when supported data is available.
-
-Choose a clock-only layout, clock with weather, or no overlay. Adjust text size, color, transparency and position so the scenery remains easy to see. Overlay movement and inactivity hiding can reduce the time information stays fixed in one place, but they do not guarantee protection against screen burn-in.
-
-**Weather availability:** the current forecast integration uses the U.S. National Weather Service for supported U.S. coordinates. Worldwide weather lookup and automatic city search are not available yet. Weather is optional, and camera playback doesn't depend on it.
-
-### Explore the locations in your camera collection
-
-A map view helps you explore saved cameras by location when you add coordinates to their details. You can also find cameras using names and filters such as country, city, category and favorites.
-
-The map is based on your own saved locations. A complete worldwide map background and place-search service are still being developed.
-
-## The app at a glance
-
-| Screen | What you'll find |
+| Playlists | Favourites |
 | --- | --- |
-| **Home** | Fast access to Cameras, My Videos and Favorites, with a way back to your last scene. |
-| **Cameras** | Your live stream collection, source details, search, filters, playlists and location view. |
-| **My Videos** | Locally selected files and folders, video playlists and fullscreen playback. |
-| **Favorites** | A shortcut to the cameras and videos you want to keep close. |
-| **Live player** | Fullscreen scenery, remote controls and optional clock, location and weather overlays. |
-| **Settings** | Playback, sound, visual appearance, weather, language and screensaver preferences. |
+| <img src="docs/images/playlists.en.webp" alt="Playlists screen with the lists Quiet evening and Warm places"> | <img src="docs/images/favorites.en.webp" alt="Favorites screen with cameras and videos in separate groups"> |
 
-## Make the experience yours
+### Your own videos
 
-You don't need to configure everything before watching. Start with one camera or video, then change the details whenever you like.
+Choose a file or a folder from the TV or a USB drive. Local videos need no internet, and a playlist of them can take over when a camera goes offline.
 
-| Setting | What you can adjust |
+<img src="docs/images/videos.en.webp" alt="My Videos screen with buttons to choose a folder or file and four local videos" width="100%">
+
+### Clock, weather and forecast
+
+Show the camera's local time, your own city and a forecast of three to seven days, or nothing at all. Forecasts come from the National Weather Service in the United States and from [Open-Meteo](https://open-meteo.com/) elsewhere.
+
+<img src="docs/images/weather.en.webp" alt="Weather and clock settings with location, units, city search and seven-day forecast" width="100%">
+
+### Settings that look after the screen
+
+The information can change position every few minutes and fade when nobody touches the remote. This reduces how long anything stands still. It does not guarantee protection against burn-in.
+
+| Playback | Screensaver and display care |
 | --- | --- |
-| **Playback** | Camera rotation interval, playback order, scene transitions, screen fit and video quality limit. |
-| **Sound** | Enable or mute audio and use available audio tracks. |
-| **Clock and weather** | Clock display, date, location, time format, temperature units and forecast information when available. |
-| **Appearance** | Overlay presets, corner and position, text size, color, opacity and movement. |
-| **Screen behavior** | Overlay hiding, optional playback scheduling and screensaver-related controls where the TV permits them. |
-| **Language** | English or Brazilian Portuguese. |
+| <img src="docs/images/settings.en.webp" alt="Playback settings with camera rotation, video height, fit, transition and sound"> | <img src="docs/images/saver.en.webp" alt="Screensaver settings with overlay movement, hiding after inactivity and a daily window"> |
 
-OpenVista is designed around a TV remote, with no account required. Your sources, favorites, playlists and preferences are stored on the TV itself, not synchronized to an online account. Removing the app or clearing its data may erase those saved settings.
+## Install
 
-## Getting started
+The signed test version **v0.3.0-preview.1** is on the [releases page](https://github.com/murilaiooo/openvista/releases/tag/v0.3.0-preview.1). It is an early preview, not a stable version.
 
-1. **Add a camera.** Open Cameras and enter a direct HLS/DASH stream URL, or import an M3U list you are authorized to use.
-2. **Or add your videos.** Open My Videos and select a video or folder from accessible device or USB storage.
-3. **Pick a view.** Play a source, add favorites or arrange a playlist. Let OpenVista rotate through cameras automatically if you prefer.
-4. **Personalize the screen.** Open Settings to choose your clock, overlays, sound, transitions and optional weather location.
+1. Install the APK on an Android TV or Fire TV device.
+2. Open **Cameras** and add a stream you are allowed to use, or open **My Videos** and choose a file or folder.
+3. Pick a scene. Rotation, clock, sound and language are in **Settings**.
 
-**You bring the scenery.** OpenVista doesn't ship with live camera feeds, an M3U catalog or bundled videos. This gives you control over what appears on your screen. Make sure you have permission to use any third-party streams you add.
+A build signed with a development key cannot be updated in place by the signed one. Back up your cameras and playlists first.
 
-## Frequently asked questions
+## Build from source
 
-**Is OpenVista a TV screensaver?**
+You need JDK 17 or later and the Android SDK (API 36). On Windows:
 
-It works as a fullscreen ambient video app. It also includes integration for the system screensaver on compatible devices, but some TVs do not allow third-party screensavers or control when they start.
+```powershell
+.\gradlew.bat :player:assembleDebug
+.\gradlew.bat :player:testDebugUnitTest :source-core:test :diagnostics:testDebugUnitTest
+```
 
-**Does it include live webcams or video channels?**
+The APK is written to `player/build/outputs/apk/debug/`.
 
-No. You add your own supported stream URLs and playlists. The destinations shown in screenshots are examples, not a built-in camera service.
+## How it is organised
 
-**Can I use OpenVista without the internet?**
+| Folder | What it holds |
+| --- | --- |
+| `player/` | The app: Kotlin, native Android views and Media3 playback |
+| `source-core/` | Reading and validating stream addresses and M3U lists |
+| `diagnostics/` | Playback event journal |
+| `scripts/` | Checks for the documentation and for the contents of a release |
+| `docs/` | Decisions, architecture, design, tests and project status |
 
-Yes, for local videos that your TV can access. Live cameras and online weather need a connection.
+## Good to know
 
-**Can I paste a link from any video website?**
+**Is it a screensaver?** It works as a normal app and also offers a system screensaver. Some TVs do not accept third-party screensavers or do not let them start on their own.
 
-No. Live camera playback requires a compatible direct HLS or MPEG-DASH stream. A regular video webpage URL is not necessarily a playable stream.
+**Does it come with cameras?** No. You add your own, and you should only use streams you have permission to watch.
 
-**Does OpenVista show ads or require a subscription?**
+**Can I paste any video page?** No. It needs the direct address of an HLS or MPEG-DASH stream.
 
-OpenVista does not include an advertising system, user accounts or a subscription. It cannot control ads that a third-party stream provider might put into its own video feed.
+**Where is my data?** On the TV. Nothing is synchronised, so uninstalling the app or clearing its data erases your cameras, playlists and settings.
 
-**Is OpenVista available to download?**
+**Which languages?** English and Brazilian Portuguese.
 
-OpenVista v0.3.0-preview.1 is available as a **public signed preview APK** in [GitHub Releases](https://github.com/murilaiooo/openvista/releases/tag/v0.3.0-preview.1). This is an early testing release, not a stable version. Existing debug installations use a different signing certificate and cannot be updated in place; back up your cameras and playlists before changing installations.
+## Status
 
----
+Development preview. Automated tests and short sessions on one physical TV have been done; a 24-hour run and other TV models have not. Details are in [project status](docs/STATUS.md) and the [roadmap](docs/roadmap.md).
 
-<div align="center">
+## Contributing and licence
 
-### OpenVista. A window to everywhere.
-
-**Bring your own scenery. Make the screen yours.**
-
-[Product decisions](docs/product/decisions.md) · [Project status](docs/STATUS.md) · [Roadmap](docs/roadmap.md) · [Contribute](CONTRIBUTING.md) · [MIT License](LICENSE)
-
-</div>
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [product decisions](docs/product/decisions.md). The code is under the [MIT License](LICENSE). The Inter typeface has its own licence in [licenses](licenses/Inter-OFL-1.1.txt).
