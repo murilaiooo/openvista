@@ -27,7 +27,7 @@ Three doors: your cameras, your videos and your favourites. The last scene you w
 
 Highlight a camera and it plays, muted, beside the list. Search by name, or filter by country, city, category and favourites.
 
-<img src="docs/images/cameras.en.webp" alt="Camera list on the left and a muted live preview of the selected camera on the right" width="100%">
+<img src="docs/images/cameras.en.webp" alt="Animation: moving down the camera list changes the muted live preview on the right" width="100%">
 
 ### Add your own streams
 
@@ -39,7 +39,7 @@ Type the address of an **HLS (M3U8)** or **MPEG-DASH (MPD)** stream, or import a
 
 Change camera, pause, turn the sound on or open the forecast. The controls leave after a few seconds. Cameras can change on their own, every five minutes to begin with.
 
-<img src="docs/images/controls.en.webp" alt="Player with previous, pause, next, unmute, forecast, library, settings and more buttons over the scene" width="100%">
+<img src="docs/images/controls.en.webp" alt="Animation: the player controls open over a scene and the next camera starts" width="100%">
 
 ### Map
 
@@ -124,4 +124,4 @@ Development preview. Automated tests and short sessions on one physical TV have 
 
 ## Contributing and licence
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [product decisions](docs/product/decisions.md). The code is under the [MIT License](LICENSE). The Inter typeface has its own licence in [licenses](licenses/Inter-OFL-1.1.txt).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [product decisions](docs/product/decisions.md). The code is under the [MIT License](LICENSE). The Inter typeface has its own licence in `licenses/`.
