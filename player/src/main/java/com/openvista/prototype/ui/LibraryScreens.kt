@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.media3.common.util.UnstableApi
@@ -24,6 +25,9 @@ import java.util.UUID
 @UnstableApi
 class LibraryScreens(private val host: OpenVistaActivity) {
     private val ui get() = host.ui
+    /** Tag of the view that should take focus when a page opens without a remembered target. */
+    var preferredFocus: String? = null
+        private set
     private val store get() = host.store
     private fun s(id: Int) = host.getString(id)
     private var search = ""
@@ -62,7 +66,7 @@ class LibraryScreens(private val host: OpenVistaActivity) {
             }
         } else {
             body.addView(ui.heading(s(R.string.setup_sources)))
-            sourceActions(body)
+            sourceActions(body, emptyList())
             body.addView(ui.heading(s(R.string.setup_weather)))
             ui.button(body, s(R.string.weather_context)) { host.open(LibraryRoute("weather_settings")) }
             ui.button(body, s(R.string.setup_done)) { host.open(LibraryRoute("home")) }
@@ -90,11 +94,12 @@ class LibraryScreens(private val host: OpenVistaActivity) {
             return
         }
         val all = store.items().filter { it.family == family }
+        preferredFocus = null
         // Saved cameras get a two-pane browser: the list scrolls on the left while the focused camera
         // previews on the right (issue #33). Everything else keeps the single scrolling column.
         val browser = family == MediaFamily.CAMERAS && all.isNotEmpty()
         val list = if (browser) ui.column() else body
-        if (family == MediaFamily.CAMERAS) sourceActions(list) else {
+        if (family == MediaFamily.CAMERAS) { if (all.isEmpty()) sourceActions(body, emptyList()) } else {
             val actions = ui.row()
             ui.button(actions, s(R.string.choose_folder)) { host.pickFolder() }
             ui.button(actions, s(R.string.choose_video)) { host.pickVideo() }
@@ -105,14 +110,13 @@ class LibraryScreens(private val host: OpenVistaActivity) {
             body.addView(ui.description(s(if (family == MediaFamily.CAMERAS) R.string.camera_empty else R.string.video_empty)))
             return
         }
-        val controls = ui.row()
-        ui.button(controls, s(R.string.play_all)) { host.play(all, shuffle = family == MediaFamily.CAMERAS) }
-        ui.button(controls, s(R.string.playlists)) { host.open(LibraryRoute("playlists", family = family)) }
-        if (family == MediaFamily.CAMERAS) {
-            ui.button(controls, s(R.string.filter)) { filters() }
-            ui.button(controls, s(R.string.map)) { host.open(LibraryRoute("map")) }
+        val toolbar = if (family == MediaFamily.CAMERAS) sourceActions(body, all) else null
+        if (family != MediaFamily.CAMERAS) {
+            val controls = ui.row()
+            ui.button(controls, s(R.string.play_all)) { host.play(all, shuffle = false) }
+            ui.button(controls, s(R.string.playlists)) { host.open(LibraryRoute("playlists", family = family)) }
+            list.addView(controls)
         }
-        list.addView(controls)
         val filtered = if (family == MediaFamily.CAMERAS) all.filter { item ->
             val values = listOf(item.title, item.country, item.city, item.category).joinToString(" ")
             values.contains(search, true) && item.country.contains(country, true) && item.city.contains(city, true) &&
@@ -120,19 +124,26 @@ class LibraryScreens(private val host: OpenVistaActivity) {
                 (!availableOnly || availability(item) == Availability.AVAILABLE)
         } else all
         if (filtered.isEmpty()) list.addView(ui.description(s(R.string.no_matches)))
-        val offset = route.offset.coerceAtMost(((filtered.size - 1).coerceAtLeast(0) / PAGE_SIZE) * PAGE_SIZE)
+        // The camera browser scrolls one continuous list; paging only guards very large libraries.
+        val pageSize = if (browser) BROWSER_PAGE_SIZE else PAGE_SIZE
+        val offset = route.offset.coerceAtMost(((filtered.size - 1).coerceAtLeast(0) / pageSize) * pageSize)
         val preview = if (browser) CameraPreviewPane(host, ui, ::availability).apply {
             onDetails = { item -> host.open(LibraryRoute("details", item.id, item.family)) }
         } else null
-        filtered.drop(offset).take(PAGE_SIZE).forEach { item ->
+        filtered.drop(offset).take(pageSize).forEach { item ->
             val row = sourceRow(list, item, if (preview == null) null else { ->
                 host.play(filtered, item.id, shuffle = true)
             })
+            if (preferredFocus == null) {
+                preferredFocus = "source_${item.id}"
+                // Up from the first camera reaches the start of the toolbar, not whichever pill is nearest.
+                toolbar?.let { row.nextFocusUpId = it.id }
+            }
             preview?.let { pane -> row.setOnFocusChangeListener { view, focused -> if (focused) pane.show(item, view) } }
         }
         val pages = ui.row()
-        if (offset > 0) ui.button(pages, s(R.string.previous_page)) { host.open(route.copy(offset = offset - PAGE_SIZE)) }
-        if (offset + PAGE_SIZE < filtered.size) ui.button(pages, s(R.string.next_page)) { host.open(route.copy(offset = offset + PAGE_SIZE)) }
+        if (offset > 0) ui.button(pages, s(R.string.previous_page)) { host.open(route.copy(offset = offset - pageSize)) }
+        if (offset + pageSize < filtered.size) ui.button(pages, s(R.string.next_page)) { host.open(route.copy(offset = offset + pageSize)) }
         list.addView(pages)
         if (preview == null) return
         val panels = ui.row().apply { gravity = Gravity.TOP }
@@ -145,7 +156,7 @@ class LibraryScreens(private val host: OpenVistaActivity) {
     private fun sourceRow(body: LinearLayout, item: LibraryItem, select: (() -> Unit)? = null): LinearLayout {
         val place = listOf(item.city, item.country, item.category).filter(String::isNotBlank).joinToString(" · ")
         val icon = when {
-            item.favorite -> TvIcon.Symbol.STAR
+            item.favorite -> TvIcon.Symbol.HEART
             item.family == MediaFamily.CAMERAS -> TvIcon.Symbol.CAMERA
             else -> TvIcon.Symbol.FILM
         }
@@ -156,47 +167,96 @@ class LibraryScreens(private val host: OpenVistaActivity) {
         }
     }
 
-    private fun sourceActions(body: LinearLayout) {
-        val actions = ui.row()
-        ui.button(actions, s(R.string.add_stream), "add_stream") { editSource() }
-        ui.button(actions, s(R.string.import_list), "import_list") { host.pickList() }
-        ui.button(actions, s(R.string.play_my_videos), "play_my_videos") { host.open(LibraryRoute("videos")) }
-        body.addView(actions)
+    /** One toolbar: playback and browsing first, adding sources at the far end. */
+    private fun sourceActions(body: LinearLayout, cameras: List<LibraryItem>): View? {
+        val actions = ui.row().apply { setPadding(0, ui.dp(2), 0, ui.dp(8)) }
+        var first: View? = null
+        if (cameras.isNotEmpty()) {
+            first = ui.pill(actions, s(R.string.play_all), TvIcon.Symbol.PLAY, "play_all") { host.play(cameras, shuffle = true) }
+            ui.pill(actions, s(R.string.filter), TvIcon.Symbol.SEARCH, "filter") { filters() }
+            ui.pill(actions, s(R.string.playlists), TvIcon.Symbol.PLAYLIST, "playlists") { host.open(LibraryRoute("playlists", family = MediaFamily.CAMERAS)) }
+            ui.pill(actions, s(R.string.map), TvIcon.Symbol.PIN, "map") { host.open(LibraryRoute("map")) }
+            actions.addView(View(host), LinearLayout.LayoutParams(0, 1, 1f))
+        }
+        ui.pill(actions, s(R.string.add_stream), TvIcon.Symbol.PLUS, "add_stream") { editSource() }
+        ui.pill(actions, s(R.string.import_list), TvIcon.Symbol.DOWNLOAD, "import_list") { importList() }
+        body.addView(actions, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        return first
+    }
+
+    /**
+     * Fire OS and most Android TV builds have no document picker, so a list can always come from a web
+     * address typed with the remote; TV storage is offered only where a picker exists.
+     */
+    fun importList() {
+        if (!host.hasListPicker()) { importFromAddress(); return }
+        host.showDialog(AlertDialog.Builder(host).setTitle(R.string.import_list)
+            .setItems(arrayOf(s(R.string.import_from_address), s(R.string.import_from_storage))) { _, which ->
+                if (which == 0) importFromAddress() else host.pickList()
+            }.setNegativeButton(R.string.cancel, null).create())
+    }
+
+    private fun importFromAddress() {
+        val content = ui.column().apply { setPadding(ui.dp(20), ui.dp(10), ui.dp(20), ui.dp(10)) }
+        val address = ui.field(content, s(R.string.list_address), "", 4096, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        content.addView(ui.description(s(R.string.list_address_notice)))
+        val error = ui.description(""); content.addView(error)
+        val dialog = AlertDialog.Builder(host).setTitle(R.string.import_from_address).setView(content)
+            .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.import_action, null).create()
+        host.showDialog(dialog)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val value = address.text.toString().trim()
+            val valid = runCatching { java.net.URI(value) }.getOrNull()?.let { uri ->
+                uri.scheme?.lowercase() in setOf("http", "https") && !uri.host.isNullOrBlank() && uri.userInfo == null
+            } == true
+            if (!valid) { error.text = s(R.string.invalid_list_address); return@setOnClickListener }
+            dialog.dismiss()
+            host.importListFromUrl(value)
+        }
     }
 
     fun details(body: LinearLayout, id: String) {
         val item = store.item(id) ?: run { body.addView(ui.description(s(R.string.no_playable_items))); return }
         body.addView(ui.heading(item.title))
         body.addView(ui.description(listOf(item.city, item.country, item.category).filter(String::isNotBlank).joinToString(" · ")))
-        val observed = availability(item)
-        body.addView(ui.description(host.getString(R.string.source_status, s(when (observed) {
-            Availability.AVAILABLE -> if (item.family == MediaFamily.VIDEOS) R.string.access_observed else R.string.available
-            Availability.UNAVAILABLE -> R.string.unavailable; else -> R.string.unknown
-        }))))
+        // Only a recent observation is worth a line; "unknown" tells the viewer nothing.
+        when (availability(item)) {
+            Availability.AVAILABLE -> s(if (item.family == MediaFamily.VIDEOS) R.string.access_observed else R.string.available)
+            Availability.UNAVAILABLE -> s(R.string.unavailable)
+            else -> null
+        }?.let { body.addView(ui.description(host.getString(R.string.source_status, it))) }
         if (item.attribution.isNotBlank()) body.addView(ui.description(item.attribution))
         if (item.timeZone.isNotBlank()) {
-            val time = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm z", host.resources.configuration.locales[0])
-                .apply { timeZone = TimeZone.getTimeZone(item.timeZone) }.format(java.util.Date())
+            val locale = host.resources.configuration.locales[0]
+            val zone = TimeZone.getTimeZone(item.timeZone)
+            // Same 12/24-hour choice as the clocks over the video.
+            val twentyFour = when (store.settings().clockFormat) {
+                "12" -> false; "24" -> true; else -> android.text.format.DateFormat.is24HourFormat(host)
+            }
+            val skeleton = if (twentyFour) "EEEEHHmm" else "EEEEhmma"
+            val clock = java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+                .apply { timeZone = zone }.format(java.util.Date())
+            val time = clock + " · " + zone.getDisplayName(zone.inDaylightTime(java.util.Date()), TimeZone.LONG, locale)
             body.addView(ui.description(host.getString(R.string.camera_local_time, time)))
         }
         val actions = group(body, R.string.section_actions)
-        ui.settingRow(actions, s(R.string.play), key = "play_${item.id}", icon = TvIcon.Symbol.PLAY) {
+        ui.settingRow(actions, s(R.string.play), key = "play_${item.id}", icon = TvIcon.Symbol.PLAY, control = TvUi.RowControl.NONE) {
             host.play(store.items().filter { it.family == item.family }, item.id, item.family == MediaFamily.CAMERAS)
         }
-        ui.toggleRow(actions, s(R.string.favorites), item.favorite, "favorite_${item.id}", icon = TvIcon.Symbol.STAR) {
+        ui.toggleRow(actions, s(R.string.favorites), item.favorite, "favorite_${item.id}", icon = TvIcon.Symbol.HEART) {
             host.mutate { store.upsert(item.copy(favorite = !item.favorite)) }
         }
         if (item.family == MediaFamily.CAMERAS) ui.settingRow(actions, s(R.string.forecast), key = "forecast", icon = TvIcon.Symbol.WEATHER) {
             host.openForecast(item)
         }
         ui.settingRow(actions, s(R.string.playlists), key = "choose_playlist", icon = TvIcon.Symbol.PLAYLIST) { choosePlaylist(item) }
-        ui.settingRow(actions, s(R.string.edit), key = "edit", icon = TvIcon.Symbol.LINK) { editSource(item) }
+        ui.settingRow(actions, s(R.string.edit), key = "edit", icon = TvIcon.Symbol.PENCIL) { editSource(item) }
         val organize = group(body, R.string.section_organize)
-        ui.settingRow(organize, s(R.string.move_up), key = "move_up", icon = TvIcon.Symbol.MOVE,
+        ui.settingRow(organize, s(R.string.move_up), key = "move_up", icon = TvIcon.Symbol.ARROW_UP,
             control = TvUi.RowControl.NONE) { host.mutate { store.moveItem(item.id, -1) } }
-        ui.settingRow(organize, s(R.string.move_down), key = "move_down", icon = TvIcon.Symbol.MOVE,
+        ui.settingRow(organize, s(R.string.move_down), key = "move_down", icon = TvIcon.Symbol.ARROW_DOWN,
             control = TvUi.RowControl.NONE) { host.mutate { store.moveItem(item.id, 1) } }
-        ui.settingRow(organize, s(R.string.remove), key = "remove", icon = TvIcon.Symbol.REPORT, control = TvUi.RowControl.NONE) {
+        ui.settingRow(organize, s(R.string.remove), key = "remove", icon = TvIcon.Symbol.TRASH, control = TvUi.RowControl.NONE) {
             host.confirm(s(R.string.confirm_remove)) { host.removeItem(item.id) }
         }
     }
@@ -342,7 +402,7 @@ class LibraryScreens(private val host: OpenVistaActivity) {
         body.addView(ui.heading(playlist.name))
         val items = playlist.itemIds.mapNotNull(store::item)
         val actions = group(body, R.string.section_actions)
-        ui.settingRow(actions, s(R.string.play), key = "play", icon = TvIcon.Symbol.PLAY) { host.play(items, shuffle = playlist.shuffle) }
+        ui.settingRow(actions, s(R.string.play), key = "play", icon = TvIcon.Symbol.PLAY, control = TvUi.RowControl.NONE) { host.play(items, shuffle = playlist.shuffle) }
         ui.toggleRow(actions, s(R.string.shuffle), playlist.shuffle, "shuffle", icon = TvIcon.Symbol.REFRESH) {
             host.mutate { store.savePlaylist(playlist.copy(shuffle = !playlist.shuffle)) }
         }
@@ -487,6 +547,7 @@ class LibraryScreens(private val host: OpenVistaActivity) {
 
     companion object {
         private const val PAGE_SIZE = 30
+        private const val BROWSER_PAGE_SIZE = 300
         /** Fits under the screen heading on the 540 dp canvas, so the preview never scrolls away. */
         private const val BROWSER_HEIGHT = 356
         /** The map and its list share the space under one row of controls. */

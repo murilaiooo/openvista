@@ -90,4 +90,6 @@ data class AppSettings(
     val forecastOpacity: Int = 100,
     val brandOpacity: Int = 70,
     val overlayMoveMinutes: Int = 5,
+    /** Opt-in: send saved camera city names to the geocoder to fill country, time zone and coordinates. */
+    val completeLocations: Boolean = false,
 )

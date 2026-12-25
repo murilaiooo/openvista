@@ -28,6 +28,7 @@ class TvIcon(
         DATABASE, UPLOAD, FOLDER, EYE, REFRESH, CLOCK, GLOBE, SEARCH, LINK, MOVE, TIMER,
         VOLUME, POWER, SHIELD, REPORT, DOWNLOAD, PLAYLIST, LAYERS, PALETTE, SUN, FIT, QUALITY,
         TRANSITION, HOME, LANGUAGE, TEXT_SIZE, OPACITY, PIN, PLAY, WIND,
+        PAUSE, PREVIOUS, NEXT, MUTE, MORE, PLUS, PENCIL, TRASH, ARROW_UP, ARROW_DOWN,
     }
 
     private val size = TvDesign.dp(context, sizeDp)
@@ -89,6 +90,40 @@ class TvIcon(
             Symbol.PLAY -> {
                 path.rewind(); path.moveTo(7f, 4.5f); path.lineTo(19f, 12f); path.lineTo(7f, 19.5f); path.close()
                 canvas.drawPath(path, paint)
+            }
+            Symbol.PAUSE -> {
+                canvas.drawRoundRect(6f, 4.5f, 10f, 19.5f, 1f, 1f, paint)
+                canvas.drawRoundRect(14f, 4.5f, 18f, 19.5f, 1f, 1f, paint)
+            }
+            Symbol.PREVIOUS, Symbol.NEXT -> {
+                if (symbol == Symbol.PREVIOUS) { canvas.save(); canvas.scale(-1f, 1f, 12f, 12f) }
+                path.rewind(); path.moveTo(5.5f, 5f); path.lineTo(15.5f, 12f); path.lineTo(5.5f, 19f); path.close()
+                canvas.drawPath(path, paint); canvas.drawLine(18.5f, 5f, 18.5f, 19f, paint)
+                if (symbol == Symbol.PREVIOUS) canvas.restore()
+            }
+            Symbol.MUTE -> {
+                path.rewind(); path.moveTo(3f, 9f); path.lineTo(7f, 9f); path.lineTo(12f, 4.5f); path.lineTo(12f, 19.5f)
+                path.lineTo(7f, 15f); path.lineTo(3f, 15f); path.close(); canvas.drawPath(path, paint)
+                canvas.drawLine(15.5f, 9f, 21.5f, 15f, paint); canvas.drawLine(21.5f, 9f, 15.5f, 15f, paint)
+            }
+            Symbol.PENCIL -> {
+                path.rewind(); path.moveTo(4f, 20f); path.lineTo(4.8f, 15.6f); path.lineTo(15.8f, 4.6f)
+                path.lineTo(19.4f, 8.2f); path.lineTo(8.4f, 19.2f); path.close(); canvas.drawPath(path, paint)
+                canvas.drawLine(13.4f, 7f, 17f, 10.6f, paint)
+            }
+            Symbol.TRASH -> {
+                canvas.drawLine(3.5f, 6.5f, 20.5f, 6.5f, paint)
+                line(canvas, 9f, 6.5f, 9f, 3.5f, 15f, 3.5f, 15f, 6.5f)
+                line(canvas, 5.5f, 6.5f, 6.8f, 20.5f, 17.2f, 20.5f, 18.5f, 6.5f)
+                canvas.drawLine(10f, 10.5f, 10f, 16.5f, paint); canvas.drawLine(14f, 10.5f, 14f, 16.5f, paint)
+            }
+            Symbol.ARROW_UP -> { canvas.drawLine(12f, 19f, 12f, 5f, paint); line(canvas, 6f, 11f, 12f, 5f, 18f, 11f) }
+            Symbol.ARROW_DOWN -> { canvas.drawLine(12f, 5f, 12f, 19f, paint); line(canvas, 6f, 13f, 12f, 19f, 18f, 13f) }
+            Symbol.PLUS -> { canvas.drawLine(12f, 4.5f, 12f, 19.5f, paint); canvas.drawLine(4.5f, 12f, 19.5f, 12f, paint) }
+            Symbol.MORE -> {
+                val style = paint.style; paint.style = Paint.Style.FILL
+                for (x in listOf(5f, 12f, 19f)) canvas.drawCircle(x, 12f, 1.7f, paint)
+                paint.style = style
             }
             Symbol.SCREENSAVER -> {
                 canvas.drawRoundRect(2.5f, 3.5f, 21.5f, 20.5f, 1.5f, 1.5f, paint)

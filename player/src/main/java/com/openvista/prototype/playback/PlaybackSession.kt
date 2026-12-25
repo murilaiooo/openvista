@@ -361,6 +361,12 @@ class PlaybackSession(
         }
     }
 
+    /** One-based position of the current item in the queue, or null before playback starts. */
+    val position: Pair<Int, Int>? get() = if (index in queue.indices) (index + 1) to queue.size else null
+    val isMuted get() = if (dreamMode) dreamMuted else store.settings().muted
+    /** The viewer's intent, not the buffering state: a paused stream stays paused while it reconnects. */
+    val wantsToPlay get() = !released && desiredPlayWhenReady
+
     fun setMuted(muted: Boolean) {
         if (released) return
         if (dreamMode) dreamMuted = muted

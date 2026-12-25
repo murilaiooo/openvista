@@ -98,6 +98,23 @@ class TvUi(val context: Context) {
         }
     }
 
+    /** Compact icon-and-label action that sizes to its text, for toolbars above lists. */
+    fun pill(parent: LinearLayout, title: String, icon: TvIcon.Symbol, key: String = title, onClick: () -> Unit): Button =
+        button(parent, title, key, onClick).apply {
+            textSize = 10.5f
+            gravity = Gravity.CENTER
+            maxLines = 1
+            minHeight = dp(30); minimumHeight = dp(30)
+            setPadding(dp(12), dp(4), dp(15), dp(4))
+            background = TvDesign.control(context, base = 0x14FFFFFF, stroke = 0x26FFFFFF, radiusDp = 15f)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(TvIcon(context, icon, 11f, TvDesign.text, 1.8f), null, null, null)
+            compoundDrawablePadding = dp(7)
+            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+                width = ViewGroup.LayoutParams.WRAP_CONTENT; weight = 0f
+                setMargins(0, 0, dp(7), 0)
+            }
+        }
+
     /** A setting has one remote target; its labels never become separate focus stops. */
     fun settingRow(parent: LinearLayout, title: String, value: String = "", key: String = title,
                    summary: String? = null, enabled: Boolean = true, icon: TvIcon.Symbol? = null,

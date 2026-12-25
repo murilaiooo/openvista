@@ -224,6 +224,12 @@ class CameraPreviewPane(context: Context, private val ui: TvUi, private val desc
             State.OFFLINE -> R.string.preview_offline
             State.UNSUPPORTED -> R.string.preview_unsupported
         })
+        // What the preview just saw outranks an older observation from a previous session.
+        when (next) {
+            State.PLAYING -> context.getString(R.string.available)
+            State.UNAVAILABLE -> context.getString(R.string.unavailable)
+            else -> null
+        }?.let { availability.text = it; availability.visibility = View.VISIBLE }
         retry.visibility = if (next in setOf(State.UNAVAILABLE, State.OFFLINE, State.UNSUPPORTED)) View.VISIBLE else View.GONE
         details.visibility = if (item == null) View.GONE else View.VISIBLE
     }

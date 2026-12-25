@@ -45,13 +45,16 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
     private val source = SourceGroup()
     private val viewer = ViewerGroup()
     private val forecastPanel = ForecastGroup()
+    // A low band at both edges where the information groups live; the middle of the scene is untouched.
     private val sceneContrast = View(context).apply {
         background = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(0x66060B12, 0x24060B12, 0x00000000, 0x00000000))
+            intArrayOf(0x70060B12, 0x2E060B12, 0x00000000, 0x00000000, 0x00000000, 0x1F060B12, 0x47060B12))
     }
     private val haze = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        shader = RadialGradient(0f, 0f, 1f, intArrayOf(0x5C060D16, 0x33060D16, 0x00060D16),
-            floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP)
+        // Deeper at the centre and with a long feathered tail, so bright sky or sand behind a group
+        // is calmed without a visible edge. It is drawn per group and moves with display care.
+        shader = RadialGradient(0f, 0f, 1f, intArrayOf(0x94060D16.toInt(), 0x70060D16, 0x33060D16, 0x0F060D16, 0x00060D16),
+            floatArrayOf(0f, .38f, .66f, .86f, 1f), Shader.TileMode.CLAMP)
     }
     private val hazeGroups: List<View> = listOf(source, viewer, forecastPanel, brand)
     private val sourceWeather = WeatherSlot()
@@ -90,11 +93,22 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         setWillNotDraw(false)
+        // Text halos extend past each label; nothing in the overlay may clip them.
+        clipChildren = false
+        clipToPadding = false
         addView(sceneContrast, LayoutParams(-1, -1))
         addView(brand)
         addView(source)
         addView(viewer)
         addView(forecastPanel)
+        unclip(this)
+    }
+
+    private fun unclip(view: View) {
+        if (view !is ViewGroup) return
+        view.clipChildren = false
+        view.clipToPadding = false
+        for (index in 0 until view.childCount) unclip(view.getChildAt(index))
     }
 
     fun start() {
@@ -297,6 +311,7 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
         val today = java.time.LocalDate.now(timeZone.toZoneId())
         val days = (if (candidates.firstOrNull()?.date == today.toString()) candidates.drop(1) else candidates)
             .take(settings.viewerForecastDays)
+        if (days.isEmpty() && slot.quiet) forecastPanel.visibility = View.GONE
         val title = locationName?.takeIf { settings.showLocation && it.isNotBlank() }?.let { context.getString(R.string.ambient_forecast_for, it) }
             ?: context.getString(R.string.ambient_forecast_days, settings.viewerForecastDays)
         forecastPanel.title.put(if (days.isEmpty()) title else if (slot.stale) context.getString(R.string.weather_cached) else "")
@@ -394,11 +409,12 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
             haze.alpha = (255 * group.alpha.coerceIn(0f, 1f) * if (group === brand) .5f else 1f).roundToInt()
             val save = canvas.save()
             canvas.translate(group.left + width / 2, group.top + height / 2)
-            canvas.scale(width * .78f + dp(24f), height * .82f + dp(24f))
+            canvas.scale(width * .82f + dp(34f), height * .9f + dp(34f))
             canvas.drawCircle(0f, 0f, 1f, haze)
             canvas.restoreToCount(save)
         }
-        for (index in 1 until childCount) drawChild(canvas, getChildAt(index), drawingTime)
+        // drawChild does not check visibility; unclipped hidden groups would otherwise leave stale glyphs.
+        for (index in 1 until childCount) getChildAt(index).takeIf { it.visibility == View.VISIBLE }?.let { drawChild(canvas, it, drawingTime) }
     }
 
     override fun onDetachedFromWindow() {
@@ -415,6 +431,8 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
         var forecast: Forecast? = null
         var state: WeatherState = WeatherState.NoLocation
         var stale = false
+        /** No location yet, or the first request still running: the overlay shows no weather text. */
+        val quiet get() = forecast == null && (state == WeatherState.NoLocation || state == WeatherState.Loading)
         fun matches(location: WeatherLocation?) = target?.let(::coordinateKey) == location?.let(::coordinateKey)
         fun load(location: WeatherLocation?, wanted: Boolean, now: Long) {
             val sameCoordinates = matches(location)
@@ -446,6 +464,20 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
         })
     }
 
+    /** Night between the day's real sunset and sunrise when the provider gives them, else 19:00 to 06:00. */
+    private fun isNight(forecast: Forecast?, zone: TimeZone?, now: Date): Boolean {
+        val local = java.time.ZonedDateTime.ofInstant(now.toInstant(), (zone ?: return false).toZoneId())
+        val today = forecast?.days?.firstOrNull { it.date == local.toLocalDate().toString() }
+        fun parse(value: String?) = value?.takeIf { it.length >= 16 }?.let {
+            runCatching { java.time.LocalDateTime.parse(it.take(16)) }.getOrNull()
+        }
+        val rise = parse(today?.sunrise)
+        val set = parse(today?.sunset)
+        val time = local.toLocalDateTime()
+        return if (rise != null && set != null) time.isBefore(rise) || !time.isBefore(set)
+        else local.hour < 6 || local.hour >= 19
+    }
+
     private fun clockText(zone: TimeZone, now: Date): CharSequence {
         val value = presentation.clock(zone, settings, now)
         // A 12-hour suffix sits small beside the digits, as in the reference clocks.
@@ -467,7 +499,7 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
         private val city = label(12.6f).apply { maxWidth = dp(190f); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         private val country = label(12.6f).apply { maxLines = 1 }
         private val header = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-        private val clock = label(65f, TvDesign.extraLight).apply { letterSpacing = -.02f; maxLines = 1 }
+        private val clock = label(65f, TvDesign.light).apply { letterSpacing = -.02f; maxLines = 1 }
         private val date = label(12f)
         private val symbol = WeatherSymbol(context)
         private val temperature = label(15f, TvDesign.light)
@@ -526,8 +558,9 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
             clock.put(if (settings.showClock && zone != null) clockText(zone, now) else "")
             date.put(if (settings.showDate && zone != null) presentation.date(zone, settings, now) else "")
             val current = slot.forecast?.current
-            weatherRow.visibility = if (settings.showWeather) View.VISIBLE else View.GONE
-            symbol.bind(current?.weatherCode, current?.description)
+            // Nothing to say yet (no location, first load) stays off the screen instead of a prompt over the view.
+            weatherRow.visibility = if (settings.showWeather && (current != null || !slot.quiet)) View.VISIBLE else View.GONE
+            symbol.bind(current?.weatherCode, current?.description, isNight(slot.forecast, zone, now))
             symbol.tint(settings.overlayColor)
             symbol.visibility = if (current == null) View.GONE else View.VISIBLE
             temperature.put(current?.let { presentation.temperature(it.temperatureC, settings) }.orEmpty())
@@ -544,7 +577,7 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
 
         fun tint(color: Int) {
             listOf(city, country, clock, temperature, humidity, wind).forEach { it.setTextColor(color) }
-            listOf(date, condition, credit).forEach { it.setTextColor(color and 0x00FFFFFF or (0xD9 shl 24)) }
+            listOf(date, condition, credit).forEach { it.setTextColor(color and 0x00FFFFFF or (SECONDARY_ALPHA shl 24)) }
             if (dot.visibility != View.VISIBLE) status.setTextColor(color)
         }
     }
@@ -554,7 +587,7 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
         private val eyebrowIcon = View(context).apply { background = TvIcon(context, TvIcon.Symbol.NAVIGATE, 8f, 0xFFE3E8EC.toInt(), 2f) }
         private val eyebrow = label(10f)
         private val place = label(18f, TvDesign.light).apply { maxWidth = dp(260f) }
-        private val clock = label(57f, TvDesign.extraLight).apply { letterSpacing = -.02f; maxLines = 1 }
+        private val clock = label(57f, TvDesign.light).apply { letterSpacing = -.02f; maxLines = 1 }
         private val date = label(12f)
         private val rule = View(context).apply { setBackgroundColor(0x66FFFFFF) }
         private val symbol = WeatherSymbol(context)
@@ -593,10 +626,10 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
             clock.put(if (settings.showClock) clockText(zone, now) else "")
             date.put(if (settings.showDate) presentation.date(zone, settings, now) else "")
             val current = slot.forecast?.current
-            val shown = settings.showWeather
+            val shown = settings.showWeather && (current != null || !slot.quiet)
             weather.visibility = if (shown) View.VISIBLE else View.GONE
             rule.visibility = weather.visibility
-            symbol.bind(current?.weatherCode, current?.description)
+            symbol.bind(current?.weatherCode, current?.description, isNight(slot.forecast, zone, now))
             symbol.tint(settings.overlayColor)
             symbol.visibility = if (current == null) View.GONE else View.VISIBLE
             temperature.put(current?.let { presentation.temperature(it.temperatureC, settings) }.orEmpty())
@@ -611,7 +644,7 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
 
         fun tint(color: Int) {
             listOf(place, clock, temperature, highs).forEach { it.setTextColor(color) }
-            listOf(eyebrow, date, condition, credit).forEach { it.setTextColor(color and 0x00FFFFFF or (0xD9 shl 24)) }
+            listOf(eyebrow, date, condition, credit).forEach { it.setTextColor(color and 0x00FFFFFF or (SECONDARY_ALPHA shl 24)) }
         }
     }
 
@@ -659,7 +692,7 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
 
         fun tint(color: Int) {
             title.setTextColor(color)
-            listOf(state, credit).forEach { it.setTextColor(color and 0x00FFFFFF or (0xD9 shl 24)) }
+            listOf(state, credit).forEach { it.setTextColor(color and 0x00FFFFFF or (SECONDARY_ALPHA shl 24)) }
             cells.forEach { it.tint(color) }
         }
     }
@@ -702,21 +735,20 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
             val highs = presentation.temperature(day.maximumC, settings, false)
             val lows = presentation.temperature(day.minimumC, settings, false)
             temperatures.text = SpannableString("$highs  $lows").apply {
-                setSpan(ForegroundColorSpan(color and 0x00FFFFFF or (0xB3 shl 24)), highs.length + 2, length,
+                setSpan(ForegroundColorSpan(color and 0x00FFFFFF or (0xCC shl 24)), highs.length + 2, length,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             temperatures.setTextColor(color)
             this.day.setTextColor(color)
-            rain.setTextColor(color and 0x00FFFFFF or (0xD9 shl 24))
+            rain.setTextColor(color and 0x00FFFFFF or (SECONDARY_ALPHA shl 24))
         }
     }
 
-    private fun label(size: Float, face: android.graphics.Typeface = TvDesign.regular) = TextView(context).apply {
+    private fun label(size: Float, face: android.graphics.Typeface = TvDesign.regular): TextView = OverlayText(context).apply {
         textSize = size
         typeface = face
         setTextColor(TvDesign.text)
         includeFontPadding = false
-        setShadowLayer(dp(3f).toFloat(), 0f, dp(.5f).toFloat(), 0x8C000000.toInt())
     }
     private fun TextView.put(value: CharSequence) {
         if (text.toString() != value.toString() || text.javaClass != value.javaClass) text = value
@@ -736,4 +768,9 @@ class AmbientOverlay(context: Context, private val store: LibraryStore) : FrameL
     private fun drawnHeight(view: View) = if (view.visibility == View.GONE) 0 else (view.measuredHeight * view.scaleY).roundToInt()
     private fun drawnWidth(view: View) = if (view.visibility == View.GONE) 0 else (view.measuredWidth * view.scaleX).roundToInt()
     private fun coordinateKey(location: WeatherLocation) = java.lang.String.format(java.util.Locale.US, "%.4f/%.4f", location.latitude, location.longitude)
+
+    private companion object {
+        /** Secondary lines (date, condition, credit) stay quieter than primary values but readable on bright video. */
+        const val SECONDARY_ALPHA = 0xF0
+    }
 }

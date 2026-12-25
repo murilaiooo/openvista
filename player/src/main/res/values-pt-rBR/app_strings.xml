@@ -9,7 +9,7 @@
     <string name="weather_cached">Dados salvos</string>
     <string name="player_unavailable">Não foi possível iniciar o reprodutor. Escolha outra fonte ou reabra o OpenVista.</string>
     <string name="access_observed">Acesso observado</string>
-    <string name="camera_local_time">Horário local da fonte: %1$s</string>
+    <string name="camera_local_time">Horário local: %1$s</string>
     <string name="source_already_saved">A URL desta fonte já está salva. Edite o item existente na biblioteca.</string>
     <string name="home">Início</string>
     <string name="cameras">Câmeras</string>
@@ -101,9 +101,16 @@
     <string name="map_cluster">%1$d fontes</string>
     <string name="next_page">Próxima página</string>
     <string name="previous_page">Página anterior</string>
-    <string name="pause_play">Pausar / reproduzir</string>
-    <string name="next">Próxima fonte</string>
-    <string name="previous">Fonte anterior</string>
+    <string name="control_pause">Pausar</string>
+    <string name="control_play">Reproduzir</string>
+    <string name="control_previous">Anterior</string>
+    <string name="control_next">Próxima</string>
+    <string name="control_mute">Silenciar</string>
+    <string name="control_unmute">Ativar som</string>
+    <string name="control_forecast">Previsão</string>
+    <string name="control_more">Mais</string>
+    <string name="control_position">%1$d de %2$d</string>
+    <string name="play_cameras">Reproduzir câmeras</string>
     <string name="sound">Som</string>
     <string name="audio_track">Faixa de áudio</string>
     <string name="auto_audio">Seleção automática de áudio</string>
@@ -210,5 +217,12 @@
     <string name="sensitive_url_notice">Este editor mostra a URL privada da fonte. Ela nunca é incluída nos relatórios.</string>
     <string name="weather_nws_notice">Previsão gratuita de sete dias nos EUA para as coordenadas salvas. Defina a cidade e as coordenadas abaixo. A busca de cidades ainda não está disponível.</string>
     <string name="city_search_unavailable">A busca de cidades não está disponível. Informe a cidade e as coordenadas manualmente.</string>
+    <string name="import_from_address">De um endereço da web</string>
+    <string name="import_from_storage">Do armazenamento da TV ou USB</string>
+    <string name="import_action">Importar</string>
+    <string name="list_address">Endereço da lista (M3U)</string>
+    <string name="list_address_notice">O OpenVista baixa só esta lista, uma vez. As transmissões tocam apenas quando você escolhe.</string>
+    <string name="invalid_list_address">Digite um endereço completo com http ou https.</string>
+    <string name="downloading_list">Baixando sua lista…</string>
 </resources>
 

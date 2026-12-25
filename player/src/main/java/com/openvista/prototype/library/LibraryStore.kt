@@ -691,7 +691,7 @@ class LibraryStore(context: Context) : AutoCloseable {
         .put("showForecast", s.showForecast).put("viewerForecastDays", s.viewerForecastDays)
         .put("sourceOpacity", s.sourceOpacity).put("viewerOpacity", s.viewerOpacity)
         .put("forecastOpacity", s.forecastOpacity).put("brandOpacity", s.brandOpacity)
-        .put("overlayMoveMinutes", s.overlayMoveMinutes)
+        .put("overlayMoveMinutes", s.overlayMoveMinutes).put("completeLocations", s.completeLocations)
 
     private fun readSettings(j: JSONObject): AppSettings {
         val legacyVisible = listOf("showClock", "showWeather", "showDate", "showLocation").any { j.getBoolean(it) }
@@ -716,6 +716,7 @@ class LibraryStore(context: Context) : AutoCloseable {
         sourceOpacity = j.optInt("sourceOpacity", 100), viewerOpacity = j.optInt("viewerOpacity", 100),
         forecastOpacity = j.optInt("forecastOpacity", 100), brandOpacity = j.optInt("brandOpacity", 70),
         overlayMoveMinutes = j.optInt("overlayMoveMinutes", 5),
+        completeLocations = j.optBoolean("completeLocations", false),
     )
     }
 
