@@ -26,6 +26,19 @@
 - [Missing current-day high](testing/missing-today-high-weather-qa-2026-10-27.md): after sunset, NWS high absence is supplemented using same-date Open-Meteo daily high while preserving original provider values and credit; focused tests and physical Tucson display passed.
 - Three genuine 3840x2160 physical TV screenshots are in `assets/screenshots/` and linked from README. **These are not the three original owner design mockups**, which must be provided to the implementation agent separately.
 
+## December 24 review pass (branch `claude/openvista-tv-polish-legibility`)
+
+Owner-requested review focused on legibility over live video, player controls and library navigation. All testing ran on an Android TV API 28 emulator (1920x1080, xhdpi) against a private copy of the owner's own camera library; no streams, lists or screenshots are committed. Nothing here is release acceptance or hardware evidence.
+
+- **Overlay legibility:** overlay text draws a soft ambient shadow plus a tight contact shadow (`OverlayText`), the per-group haze is deeper, a light top gradient backs the source group, large clocks use Inter Light instead of Extra Light and secondary text is more opaque. Clear and partly cloudy skies show a moon between the provider's sunset and sunrise. Location and loading prompts stay off the video until real weather arrives. Checked on daylight beach, night beach and floodlit landmark cameras.
+- **Fixed:** hidden overlay groups were still drawn after `clipChildren` was disabled, leaving stray icons on screen while the controls were open.
+- **Player controls:** a bottom sheet replaces the 12-button grid. It shows the camera name, place and queue position; Pause/Play and Mute/Unmute labels follow the real state; rare actions moved to *More*.
+- **Library:** one icon toolbar on Cameras, a continuous list instead of 30-item pages, initial focus on the first camera. The preview reports *Available* when the stream plays. Details show local time in the app's clock format and omit an unknown status. Favorites use the heart icon everywhere.
+- **Import from a web address:** Android TV and Fire OS ship no document picker, so M3U lists can be downloaded from an http(s) address with the same parser limits. The OPEN_DOCUMENT package query is declared so picker detection works on Android 11+.
+- **Navigation:** Down in dialog text fields reaches the next field or primary button; OK on a Settings category focuses its first row.
+- **Privacy:** completing missing camera locations through Open-Meteo is an explicit opt-in setting (off by default).
+- **Checks:** `:player:testDebugUnitTest` (51 tests), `:source-core:test`, `:diagnostics:test`, `:player:lintDebug` (0 errors) and `:player:assembleDebug` pass. A 22-minute emulator run with one-minute rotation kept the same process with PSS between 98 and 119 MB, 38 to 43 threads and a stable file-descriptor count; 15 rapid camera switches recovered to live playback. The owner stopped the longer run; this is not a 24-hour soak, and the emulator's GPU path is not a frame-time reference for the TV.
+
 ## October 28 release-quality pass (branch `claude/project-thread-xcksji`)
 
 Implemented in PR #40 and merged into `main` through PR #37. Evidence is labeled per item; nothing here is release acceptance.
