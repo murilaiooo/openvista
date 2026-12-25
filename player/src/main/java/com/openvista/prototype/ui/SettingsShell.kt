@@ -82,12 +82,13 @@ class SettingsShell(private val host: OpenVistaActivity) {
             RailItem(host.getString(category.title), category.icon, category.page == activePage).apply {
                 tag = "settings_category_${category.page}"
                 setOnClickListener {
-                    if (category.page != activePage) host.open(LibraryRoute(category.page))
+                    // OK on a category opens it and moves into its rows, as the chevron promises.
+                    if (category.page != activePage) host.open(LibraryRoute(category.page, focus = CONTENT_TAG))
                     else focusableChildren(contentHolder ?: return@setOnClickListener).firstOrNull()?.requestFocus()
                 }
             }
         }
-        val content = ui.column().apply { setPadding(ui.dp(17f), ui.dp(9f), ui.dp(15.5f), ui.dp(14f)) }
+        val content = ui.column().apply { setPadding(ui.dp(17f), ui.dp(9f), ui.dp(15.5f), ui.dp(14f)); tag = CONTENT_TAG }
         render(content, contentPage(page))
         val scroll = ui.scroll(content).apply {
             isVerticalFadingEdgeEnabled = true
@@ -294,6 +295,9 @@ class SettingsShell(private val host: OpenVistaActivity) {
     }
 
     companion object {
+        /** Focus target that lands on the first row of the open category. */
+        const val CONTENT_TAG = "settings_content"
+
         /** Legacy routes now open the category that owns their settings. */
         fun category(page: String) = when (page) {
             "settings" -> "playback_settings"

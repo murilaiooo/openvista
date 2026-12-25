@@ -9,7 +9,7 @@
     <string name="weather_cached">Saved data</string>
     <string name="player_unavailable">The player could not start. Choose another source or reopen OpenVista.</string>
     <string name="access_observed">Access observed</string>
-    <string name="camera_local_time">Source local time: %1$s</string>
+    <string name="camera_local_time">Local time: %1$s</string>
     <string name="source_already_saved">This source URL is already saved. Edit its existing library entry.</string>
     <string name="home">Home</string>
     <string name="cameras">Cameras</string>
@@ -101,9 +101,16 @@
     <string name="map_cluster">%1$d sources</string>
     <string name="next_page">Next page</string>
     <string name="previous_page">Previous page</string>
-    <string name="pause_play">Pause / play</string>
-    <string name="next">Next source</string>
-    <string name="previous">Previous source</string>
+    <string name="control_pause">Pause</string>
+    <string name="control_play">Play</string>
+    <string name="control_previous">Previous</string>
+    <string name="control_next">Next</string>
+    <string name="control_mute">Mute</string>
+    <string name="control_unmute">Unmute</string>
+    <string name="control_forecast">Forecast</string>
+    <string name="control_more">More</string>
+    <string name="control_position">%1$d of %2$d</string>
+    <string name="play_cameras">Play cameras</string>
     <string name="sound">Sound</string>
     <string name="audio_track">Audio track</string>
     <string name="auto_audio">Automatic audio selection</string>
@@ -210,5 +217,12 @@
     <string name="sensitive_url_notice">This editor shows your private source URL. It is never included in reports.</string>
     <string name="weather_nws_notice">Free seven-day US forecasts are available for saved coordinates. Set your city and coordinates below. City search is not yet supported.</string>
     <string name="city_search_unavailable">City search is unavailable. Enter a city and coordinates manually.</string>
+    <string name="import_from_address">From a web address</string>
+    <string name="import_from_storage">From this TV or USB storage</string>
+    <string name="import_action">Import</string>
+    <string name="list_address">List address (M3U)</string>
+    <string name="list_address_notice">OpenVista downloads only this list, once. Streams play only when you choose them.</string>
+    <string name="invalid_list_address">Enter a full http or https address.</string>
+    <string name="downloading_list">Downloading your list…</string>
 </resources>
 

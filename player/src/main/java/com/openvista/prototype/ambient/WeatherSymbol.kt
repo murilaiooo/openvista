@@ -28,13 +28,18 @@ internal class WeatherSymbol(context: Context) : View(context) {
         cubicTo(29f, 11f, 31f, 21f, 23f, 21f); close()
     }
     private val sun = Paint(paint).apply { color = 0xFFFFC93C.toInt() }
+    private val moonlight = Paint(paint).apply { color = 0xFFE9E4CF.toInt() }
+    private val moon = Path()
+    private var night = false
     private val wet = Paint(paint).apply { color = 0xFF8FD3F4.toInt() }
     private var kind = Kind.UNKNOWN
     private enum class Kind { UNKNOWN, CLEAR, PARTLY, CLOUD, RAIN, SNOW, STORM, FOG }
 
     init { TvDesign.decorative(this) }
 
-    fun bind(code: Int?, description: String?) {
+    /** [atNight] swaps the sun for a crescent moon on clear and partly cloudy skies after sunset. */
+    fun bind(code: Int?, description: String?, atNight: Boolean = false) {
+        if (night != atNight) { night = atNight; invalidate() }
         val next = when (code) {
             0, 1 -> Kind.CLEAR
             2 -> Kind.PARTLY
@@ -72,14 +77,19 @@ internal class WeatherSymbol(context: Context) : View(context) {
         if (kind == Kind.CLEAR || kind == Kind.PARTLY) {
             val cx = if (kind == Kind.PARTLY) 12f else 16f
             val cy = if (kind == Kind.PARTLY) 11f else 16f
-            // A partly cloudy sun sits behind the cloud rather than showing through its outline.
+            // A partly cloudy sun or moon sits behind the cloud rather than showing through its outline.
             val clip = canvas.save()
             if (kind == Kind.PARTLY) canvas.clipOutPath(cloud)
-            canvas.drawCircle(cx, cy, 5f, sun)
-            for (i in 0 until 8) {
-                val a = Math.PI * i / 4
-                canvas.drawLine(cx + cos(a).toFloat() * 8, cy + sin(a).toFloat() * 8,
-                    cx + cos(a).toFloat() * 10, cy + sin(a).toFloat() * 10, sun)
+            if (night) {
+                crescent(cx, cy, if (kind == Kind.PARTLY) 6f else 7.5f)
+                canvas.drawPath(moon, moonlight)
+            } else {
+                canvas.drawCircle(cx, cy, 5f, sun)
+                for (i in 0 until 8) {
+                    val a = Math.PI * i / 4
+                    canvas.drawLine(cx + cos(a).toFloat() * 8, cy + sin(a).toFloat() * 8,
+                        cx + cos(a).toFloat() * 10, cy + sin(a).toFloat() * 10, sun)
+                }
             }
             canvas.restoreToCount(clip)
         }
@@ -97,5 +107,13 @@ internal class WeatherSymbol(context: Context) : View(context) {
         }
         if (kind == Kind.FOG) for (y in listOf(10f, 16f, 22f)) canvas.drawLine(6f, y, 26f, y, paint)
         canvas.restore()
+    }
+
+    /** A crescent: the full disc minus a smaller offset disc toward the upper right. */
+    private fun crescent(cx: Float, cy: Float, radius: Float) {
+        moon.reset()
+        val outer = Path().apply { addCircle(cx, cy, radius, Path.Direction.CW) }
+        val bite = Path().apply { addCircle(cx + radius * .55f, cy - radius * .35f, radius * .82f, Path.Direction.CW) }
+        moon.op(outer, bite, Path.Op.DIFFERENCE)
     }
 }

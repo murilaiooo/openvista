@@ -300,7 +300,11 @@ class OpenVistaActivity : ComponentActivity() {
         val shell = ScreenShell(this).create(body, pendingMessage.orEmpty())
         feedback = shell.feedback
         root.addView(shell.root, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        body.post { (shell.root.findViewWithTag<View>(desired) ?: firstFocusable(body) ?: firstFocusable(shell.navigation))?.requestFocus() }
+        val preferred = if (route.page == "cameras") libraryScreens.preferredFocus else null
+        body.post {
+            (shell.root.findViewWithTag<View>(desired) ?: preferred?.let { shell.root.findViewWithTag<View>(it) }
+                ?: firstFocusable(body) ?: firstFocusable(shell.navigation))?.requestFocus()
+        }
     }
 
     private fun addBoundedScreen(screen: View) {
@@ -447,8 +451,39 @@ class OpenVistaActivity : ComponentActivity() {
                 background = TvDesign.control(this@OpenVistaActivity, base = if (which == AlertDialog.BUTTON_POSITIVE) 0x33205F6E else TvDesign.surfaceRaised)
                 setTextColor(TvDesign.text)
                 typeface = TvDesign.medium
+                textSize = 11f
                 isAllCaps = false
                 stateListAnimator = null
+                minHeight = ui.dp(TvDesign.rowHeight - 6); minimumHeight = minHeight
+                setPadding(ui.dp(18), 0, ui.dp(18), 0)
+                (layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
+                    params.marginStart = ui.dp(6); params.height = ViewGroup.LayoutParams.WRAP_CONTENT; layoutParams = params
+                }
+            }
+        }
+        // The remote must always be able to leave the last text field: some TV builds keep the
+        // D-pad inside an EditText of a dialog, which strands focus above Save/Import.
+        val action = listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE)
+            .firstNotNullOfOrNull { dialog.getButton(it)?.takeIf { button -> button.visibility == View.VISIBLE } }
+        val fields = ArrayList<android.widget.EditText>()
+        fun collect(view: View) {
+            if (view is android.widget.EditText && view.visibility == View.VISIBLE) fields += view
+            if (view is ViewGroup) for (i in 0 until view.childCount) collect(view.getChildAt(i))
+        }
+        collect(window.decorView)
+        fields.forEachIndexed { index, field ->
+            val below: View? = fields.getOrNull(index + 1)
+            field.imeOptions = if (below == null) android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                else android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
+            field.setOnKeyListener { view, code, event ->
+                if (code != KeyEvent.KEYCODE_DPAD_DOWN || event.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+                // Leaving the form lands on the primary action, not on whichever button is nearest.
+                val next = view.focusSearch(View.FOCUS_DOWN)?.takeIf { it !== view && it.isFocusable && it !is ViewGroup &&
+                    it.id !in setOf(android.R.id.button1, android.R.id.button2, android.R.id.button3) }
+                (next ?: below ?: action)?.requestFocus() == true
+            }
+            if (below == null) field.setOnEditorActionListener { _, id, _ ->
+                if (id == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) { action?.requestFocus(); false } else false
             }
         }
     }
@@ -483,26 +518,57 @@ class OpenVistaActivity : ComponentActivity() {
     }
     fun playbackDiagnostics(): String = if (::playerScreen.isInitialized && playerScreen.isAttached) playerScreen.diagnosticText() else lastDiagnostics
     fun editSource(item: LibraryItem? = null) = libraryScreens.editSource(item)
-    /** Automatic camera-city lookups are disabled until the user can explicitly opt in. */
-    fun completeLocations() { /* Automatic lookups need explicit privacy opt-in; manual Find location is still available. */ }
+    fun importList() = libraryScreens.importList()
+    /** Fills missing camera locations only after the user opted in; manual Find location always works. */
+    fun completeLocations() {
+        if (!ready || !store.settings().completeLocations) return
+        locations.completeLibrary { if (route.page != "player") refresh() }
+    }
     fun pairing() = settingsScreens.startPairing()
     fun openForecast(item: LibraryItem? = null) = settingsScreens.forecast(item)
 
-    private fun importList(uri: Uri) {
+    /** True when this TV has a document picker; Fire OS and many Android TV builds ship none. */
+    fun hasListPicker(): Boolean = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+        addCategory(Intent.CATEGORY_OPENABLE); type = "*/*"
+    }.resolveActivity(packageManager) != null
+
+    private fun importList(uri: Uri) = importList(R.string.reading_list, { cancellation ->
+        try {
+            contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null, cancellation)?.use { rows ->
+                if (!rows.moveToFirst()) null else rows.getString(0)?.filterNot(Char::isISOControl)?.take(100)
+            }
+        } catch (_: Exception) { null }
+    }) { contentResolver.openInputStream(uri) }
+
+    /**
+     * Downloads one M3U list from a web address the user typed. The parser still enforces the same
+     * size, entry and URL limits as a file; only the list itself is fetched, never its streams.
+     */
+    fun importListFromUrl(address: String) = importList(R.string.downloading_list, { _ ->
+        Uri.parse(address).lastPathSegment?.filterNot(Char::isISOControl)?.take(100)
+    }) {
+        val connection = java.net.URL(address).openConnection() as java.net.HttpURLConnection
+        connection.connectTimeout = 10_000
+        connection.readTimeout = 15_000
+        connection.instanceFollowRedirects = true
+        connection.setRequestProperty("Accept", "audio/x-mpegurl, application/vnd.apple.mpegurl, text/plain, */*")
+        if (connection.responseCode !in 200..299) { connection.disconnect(); null }
+        else if (connection.contentLengthLong > UserSourceParser.MAX_FILE_BYTES) { connection.disconnect(); null }
+        else connection.inputStream
+    }
+
+    private fun importList(progress: Int, nameOf: (CancellationSignal) -> String?, open: () -> java.io.InputStream?) {
         cancelImport()
         val generation = importGeneration
         val cancellation = CancellationSignal()
         importCancellation = cancellation
-        message(R.string.reading_list, busy = true)
+        message(progress, busy = true)
         importTask = worker.submit {
-            val listName = try {
-                contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null, cancellation)?.use { rows ->
-                    if (!rows.moveToFirst()) null else rows.getString(0)?.filterNot(Char::isISOControl)?.take(100)
-                }
-            } catch (_: Exception) { null }
+            // "Beaches.m3u8" becomes the playlist "Beaches".
+            val listName = nameOf(cancellation)?.replace(Regex("\\.(m3u8?|txt)$", RegexOption.IGNORE_CASE), "")?.trim()
             val parsed = try {
                 cancellation.throwIfCanceled()
-                contentResolver.openInputStream(uri)?.let { input -> importStream = input; UserSourceParser().parseM3u(input) }
+                open()?.let { input -> importStream = input; UserSourceParser().parseM3u(input) }
             } catch (_: Exception) { null } finally { importStream = null }
             runOnUiThread {
                 if (!started || isDestroyed || generation != importGeneration) return@runOnUiThread

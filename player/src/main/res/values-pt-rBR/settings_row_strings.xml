@@ -45,7 +45,7 @@ OpenVista · Licença MIT</string>
     <string name="summary_show_date">Data abaixo de cada relógio</string>
     <string name="summary_show_weather">Condições atuais ao lado de cada relógio</string>
     <string name="summary_add_stream">Um endereço HLS ou DASH que você pode usar</string>
-    <string name="summary_import_list">Lista M3U do armazenamento da TV ou USB</string>
+    <string name="summary_import_list">Lista M3U de um endereço da web, da TV ou USB</string>
     <string name="summary_choose_folder">Verifica somente a pasta que você permitir</string>
     <string name="summary_choose_video">Um arquivo do armazenamento da TV ou USB</string>
     <string name="summary_manage_folders">Revisar ou esquecer pastas permitidas</string>
@@ -71,4 +71,7 @@ OpenVista · Licença MIT</string>
         <item quantity="many">%d fontes gerenciadas por você</item>
         <item quantity="other">%d fontes gerenciadas por você</item>
     </plurals>
+    <string name="settings_group_camera_locations">Local das câmeras</string>
+    <string name="complete_locations">Completar locais das câmeras</string>
+    <string name="complete_locations_summary">Envia ao Open-Meteo só os nomes de cidade e país salvos, nunca os endereços das transmissões, para mostrar a hora local e o clima de cada câmera.</string>
 </resources>

@@ -432,7 +432,7 @@ class SettingsScreens(private val host: OpenVistaActivity) {
         ui.settingRow(sources, s(R.string.add_stream), key = "library_add_stream", summary = s(R.string.summary_add_stream),
             icon = TvIcon.Symbol.LINK) { host.editSource() }
         ui.settingRow(sources, s(R.string.import_list), key = "library_import_list", summary = s(R.string.summary_import_list),
-            icon = TvIcon.Symbol.UPLOAD) { host.pickList() }
+            icon = TvIcon.Symbol.UPLOAD) { host.importList() }
         ui.settingRow(sources, s(R.string.choose_folder), key = "library_choose_folder", summary = s(R.string.summary_choose_folder),
             icon = TvIcon.Symbol.FOLDER) { host.pickFolder() }
         ui.settingRow(sources, s(R.string.choose_video), key = "library_choose_video", summary = s(R.string.summary_choose_video),
@@ -444,13 +444,22 @@ class SettingsScreens(private val host: OpenVistaActivity) {
         count(library, R.string.my_videos, items.count { it.family == MediaFamily.VIDEOS }, "library_videos", TvIcon.Symbol.FILM) {
             host.open(LibraryRoute("videos"))
         }
-        count(library, R.string.favorites, items.count { it.favorite }, "library_favorites", TvIcon.Symbol.STAR) {
+        count(library, R.string.favorites, items.count { it.favorite }, "library_favorites", TvIcon.Symbol.HEART) {
             host.open(LibraryRoute("favorites"))
         }
         count(library, R.string.settings_camera_playlists, store.playlists().count { it.family == MediaFamily.CAMERAS },
             "library_camera_playlists", TvIcon.Symbol.PLAYLIST) { host.open(LibraryRoute("playlists", family = MediaFamily.CAMERAS)) }
         count(library, R.string.settings_video_playlists, store.playlists().count { it.family == MediaFamily.VIDEOS },
             "library_video_playlists", TvIcon.Symbol.PLAYLIST) { host.open(LibraryRoute("playlists", family = MediaFamily.VIDEOS)) }
+        if (host.locations.available) {
+            val cameraLocations = group(body, R.string.settings_group_camera_locations)
+            val enabled = store.settings().completeLocations
+            ui.toggleRow(cameraLocations, s(R.string.complete_locations), enabled, "library_complete_locations",
+                summary = s(R.string.complete_locations_summary), icon = TvIcon.Symbol.NAVIGATE) {
+                host.mutate { store.saveSettings(store.settings().copy(completeLocations = !enabled)) }
+                host.completeLocations()
+            }
+        }
         val folders = group(body, R.string.manage_folders)
         count(folders, R.string.manage_folders, store.folders().size, "library_folders", TvIcon.Symbol.FOLDER,
             R.string.summary_manage_folders) { host.open(LibraryRoute("folders")) }

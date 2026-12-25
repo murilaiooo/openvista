@@ -45,7 +45,7 @@ OpenVista · MIT License</string>
     <string name="summary_show_date">Date under each clock</string>
     <string name="summary_show_weather">Current conditions next to each clock</string>
     <string name="summary_add_stream">An HLS or DASH address you may use</string>
-    <string name="summary_import_list">M3U list from TV storage or USB</string>
+    <string name="summary_import_list">M3U list from a web address, TV storage or USB</string>
     <string name="summary_choose_folder">Scans only the folder you grant</string>
     <string name="summary_choose_video">One file from TV storage or USB</string>
     <string name="summary_manage_folders">Review or forget granted folders</string>
@@ -70,4 +70,7 @@ OpenVista · MIT License</string>
         <item quantity="one">%d user-managed source</item>
         <item quantity="other">%d user-managed sources</item>
     </plurals>
+    <string name="settings_group_camera_locations">Camera locations</string>
+    <string name="complete_locations">Find missing camera locations</string>
+    <string name="complete_locations_summary">Sends only saved city and country names to Open-Meteo, never stream addresses, to show each camera\'s local time and weather.</string>
 </resources>
