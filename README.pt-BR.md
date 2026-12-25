@@ -27,7 +27,7 @@ Três portas: suas câmeras, seus vídeos e seus favoritos. A última cena assis
 
 Ao destacar uma câmera, ela começa a passar, sem som, ao lado da lista. Dá para buscar pelo nome ou filtrar por país, cidade, categoria e favoritos.
 
-<img src="docs/images/cameras.pt.webp" alt="Lista de câmeras à esquerda e, à direita, a prévia ao vivo e sem som da câmera selecionada" width="100%">
+<img src="docs/images/cameras.pt.webp" alt="Animação: ao descer pela lista de câmeras, a prévia ao vivo e sem som à direita muda" width="100%">
 
 ### Adicione suas transmissões
 
@@ -39,7 +39,7 @@ Digite o endereço de uma transmissão **HLS (M3U8)** ou **MPEG-DASH (MPD)**, ou
 
 Troque de câmera, pause, ligue o som ou abra a previsão. Os controles somem depois de alguns segundos. As câmeras também podem se alternar sozinhas, a cada cinco minutos no início.
 
-<img src="docs/images/controls.pt.webp" alt="Player com os botões anterior, pausar, próxima, ativar som, previsão, biblioteca, configurações e mais sobre a cena" width="100%">
+<img src="docs/images/controls.pt.webp" alt="Animação: os controles do player abrem sobre uma cena e a próxima câmera começa" width="100%">
 
 ### Mapa
 
@@ -124,4 +124,4 @@ Prévia em desenvolvimento. Já houve testes automáticos e sessões curtas em u
 
 ## Contribuição e licença
 
-Veja [CONTRIBUTING.md](CONTRIBUTING.md) e as [decisões do produto](docs/product/decisions.md). O código está sob a [licença MIT](LICENSE). A fonte Inter tem licença própria em [licenses](licenses/Inter-OFL-1.1.txt).
+Veja [CONTRIBUTING.md](CONTRIBUTING.md) e as [decisões do produto](docs/product/decisions.md). O código está sob a [licença MIT](LICENSE). A fonte Inter tem licença própria em `licenses/`.
