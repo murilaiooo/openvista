@@ -10,7 +10,7 @@ The owner's newest installed OpenVista debug APK corresponds to the previous `5e
 - Existing LibraryStore and canonical SAF additions merged without manual content resolution. UI and weather/player code were not altered by these conflict fixes.
 
 ## Reproducible local verification
-With Windows JDK 21 and Android SDK `C:\Users\muril\AppData\Local\Android\Sdk` configured as `ANDROID_HOME`, from the integrated worktree:
+With Windows JDK 21 and Android SDK `%USERPROFILE%\AppData\Local\Android\Sdk` configured as `ANDROID_HOME`, from the integrated worktree:
 
 ```powershell
 .\gradlew.bat :player:testDebugUnitTest :player:assembleDebug :player:lintDebug --offline --console=plain --no-daemon

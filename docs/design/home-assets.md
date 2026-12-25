@@ -6,7 +6,7 @@ Issue #36 uses one original, generated photographic triptych as decorative Home 
 
 - Repository path: `player/src/main/res/drawable-nodpi/home_scenery.png`.
 - Generated on October 27, 2026 with the built-in OpenAI `image_gen.imagegen` tool. CLI/API fallback was not used.
-- Original generator output: `C:\Users\muril\.codex\generated_images\01a17e2a-b173-7250-a31f-9de747e4f83b\exec-ceb005cd-9b70-43f7-a3fd-cd2d1b9b346c.png`.
+- Original generator output: `%USERPROFILE%\.codex\generated_images\01a17e2a-b173-7250-a31f-9de747e4f83b\exec-ceb005cd-9b70-43f7-a3fd-cd2d1b9b346c.png`.
 - Input: text only. No personal files, stock download or third-party reference photograph was used.
 - Composition: three equal portrait regions, depicting a mountain valley, ocean coast and alpine lake. The locations are illustrative and have no source metadata or named camera association.
 - The original PNG was copied into the repository without external image processing. The original output remains in its generated-images directory.
